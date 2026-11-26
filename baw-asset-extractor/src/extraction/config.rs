@@ -63,9 +63,8 @@ impl<'a, 'p> ConfigExtractor<'a, 'p> {
             Some(asset) => asset,
             None => bail!("{GAME_OBJECT_FILES} not found"),
         };
-        let objectfiles = objectfiles
-            .open_reader()
-            .with_context(|| format!("failed to open {objectfiles:?}"))?;
+        let objectfiles =
+            objectfiles.open_reader().with_context(|| format!("failed to open {objectfiles:?}"))?;
         let objectfiles: FileListXml = xml::deserialize_xml_utf8_or_cp1252(objectfiles)?;
 
         let gameobjects = self.parse_game_object_list_files(&ctx, objectfiles).await;
@@ -81,9 +80,7 @@ impl<'a, 'p> ConfigExtractor<'a, 'p> {
         I: IntoIterator<Item = P>,
         P: AsRef<MegPath>,
     {
-        filenames
-            .into_iter()
-            .filter_map(|name| self.find_unprefixed_xml_file(name.as_ref()))
+        filenames.into_iter().filter_map(|name| self.find_unprefixed_xml_file(name.as_ref()))
     }
 
     /// If the given filename refers to an XML file in `Data\XML`, finds the asset for that XML
@@ -125,9 +122,8 @@ impl<'a, 'p> ConfigExtractor<'a, 'p> {
         asset: &'a Asset,
     ) -> anyhow::Result<Vec<GameObjectXml>> {
         trace!("Parsing {}", asset.path());
-        let gameobjects = asset
-            .open_reader()
-            .with_context(|| format!("failed to open {asset:?}"))?;
+        let gameobjects =
+            asset.open_reader().with_context(|| format!("failed to open {asset:?}"))?;
         let gameobjects: TaggedXml<GameObjectListXml> =
             xml::deserialize_xml_utf8_or_cp1252(gameobjects)
                 .with_context(|| format!("failed to parse {asset:?}"))?;
@@ -138,12 +134,8 @@ impl<'a, 'p> ConfigExtractor<'a, 'p> {
             value.kind = tagged.tag;
             value
         };
-        let gameobjects = gameobjects
-            .value
-            .game_objects
-            .into_iter()
-            .map(fill_collection_kind)
-            .collect();
+        let gameobjects =
+            gameobjects.value.game_objects.into_iter().map(fill_collection_kind).collect();
         Ok(gameobjects)
     }
 
@@ -155,8 +147,7 @@ impl<'a, 'p> ConfigExtractor<'a, 'p> {
     ) -> anyhow::Result<()> {
         apply_parents(&mut gameobjects)?;
         for object in gameobjects {
-            ctx.spawn(self.create_game_object_config(ctx.clone(), object))
-                .await;
+            ctx.spawn(self.create_game_object_config(ctx.clone(), object)).await;
         }
         Ok(())
     }
@@ -187,10 +178,7 @@ impl<'a, 'p> ConfigExtractor<'a, 'p> {
         };
         let dest = self.file_path_for_game_object(&object)?;
 
-        let config = GameObjectScene {
-            name: object.name.into(),
-            model,
-        };
+        let config = GameObjectScene { name: object.name.into(), model };
 
         ctx.spawn(self.output.generate_conf(config, dest)).await;
 

@@ -157,9 +157,7 @@ fn run_processing<'a>(
     let models = ModelExtractor::new(&fs, &output, &textures).with_prefix(&prefix);
     let configs = ConfigExtractor::new(&fs, &models, &output).with_prefix(&prefix);
 
-    Processor::new()
-        .num_threads(num_threads)
-        .run(|ctx| configs.extract_configs(ctx))
+    Processor::new().num_threads(num_threads).run(|ctx| configs.extract_configs(ctx))
 }
 
 /// Print all the files written to the FileWriter.

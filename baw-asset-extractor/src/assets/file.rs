@@ -83,10 +83,7 @@ pub fn find_asset_files(
             match std::fs::metadata(canonical_path) {
                 Ok(meta) => {
                     if !meta.file_type().is_file() {
-                        debug!(
-                            "skipping {} because it is not a file",
-                            entry.path().display()
-                        );
+                        debug!("skipping {} because it is not a file", entry.path().display());
                         return Ok(None);
                     }
                 }
@@ -108,10 +105,7 @@ pub fn find_asset_files(
             let relative_path = real_path.strip_prefix(&game_data).unwrap();
             let nominal_path =
                 MegPath::from_bytes(relative_path.as_os_str().as_encoded_bytes())?.to_owned();
-            Ok(Some(Asset::new(FileAsset {
-                real_path,
-                nominal_path,
-            })))
+            Ok(Some(Asset::new(FileAsset { real_path, nominal_path })))
         })
         .filter_map(|entry| entry.transpose())
 }
@@ -124,10 +118,7 @@ fn path_starts_with_ignore_case(path: impl AsRef<Path>, prefix: impl AsRef<Path>
             (Some(_), None) | (None, None) => return true,
             (None, Some(_)) => return false,
             (Some(path_component), Some(prefix_component)) => {
-                if !path_component
-                    .as_os_str()
-                    .eq_ignore_ascii_case(prefix_component.as_os_str())
-                {
+                if !path_component.as_os_str().eq_ignore_ascii_case(prefix_component.as_os_str()) {
                     return false;
                 }
             }

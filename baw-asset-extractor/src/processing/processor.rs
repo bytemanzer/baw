@@ -114,9 +114,7 @@ impl<'p> ProcessorContext<'p> {
     where
         F: 'p + Future<Output = anyhow::Result<()>> + Send,
     {
-        self.executor
-            .spawn(wrap_task(fut, self.error_reporter.clone()).in_current_span())
-            .detach();
+        self.executor.spawn(wrap_task(fut, self.error_reporter.clone()).in_current_span()).detach();
         smol::future::yield_now()
     }
 

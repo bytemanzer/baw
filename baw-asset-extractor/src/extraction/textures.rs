@@ -131,11 +131,7 @@ impl<'a, 'p> TextureExtractor<'a, 'p> {
             return Ok(Some(output_texture_file));
         }
 
-        ctx.spawn(
-            self.output
-                .copy_asset(mapped_file, output_texture_file.clone()),
-        )
-        .await;
+        ctx.spawn(self.output.copy_asset(mapped_file, output_texture_file.clone())).await;
 
         Ok(Some(output_texture_file))
     }

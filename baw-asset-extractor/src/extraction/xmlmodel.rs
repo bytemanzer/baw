@@ -45,11 +45,7 @@ pub fn apply_parents<V: VariantOfExisting>(values: &mut [V]) -> anyhow::Result<(
     let mut remaining = VecDeque::new();
     for entry in values.iter() {
         if !all.insert(entry.name().to_string()) {
-            bail!(
-                "{} {:?} defined more than once",
-                type_name::<V>(),
-                entry.name()
-            );
+            bail!("{} {:?} defined more than once", type_name::<V>(), entry.name());
         }
     }
     for entry in values {

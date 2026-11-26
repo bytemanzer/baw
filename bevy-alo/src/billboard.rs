@@ -12,9 +12,7 @@ impl Plugin for AloBillboardPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(
             PostUpdate,
-            billboard_face_camera
-                .in_set(AloBillboardSystemSet)
-                .before(apply_billboard_transforms),
+            billboard_face_camera.in_set(AloBillboardSystemSet).before(apply_billboard_transforms),
         );
         app.add_systems(
             PostUpdate,
@@ -59,9 +57,7 @@ fn billboard_face_camera(
         };
         let world_to_parent = parent_transform.affine().inverse();
         let global_up_in_parent_space = Dir3A::new_unchecked(
-            world_to_parent
-                .transform_vector3a(Vec3A::Y)
-                .normalize_or(Vec3A::Y),
+            world_to_parent.transform_vector3a(Vec3A::Y).normalize_or(Vec3A::Y),
         );
         let camera_pos_in_parent_space = world_to_parent.transform_point3a(camera_pos);
         let (target_pos, up) = if billboard.keep_vertical {

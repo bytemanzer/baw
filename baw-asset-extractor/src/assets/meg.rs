@@ -36,10 +36,7 @@ impl AssetKind for MegAsset {
         let file = File::open(&self.meg_file)?;
         let mtime = file.metadata()?.modified()?;
         if mtime != self.expect_mtime {
-            return Err(io::Error::new(
-                io::ErrorKind::Other,
-                "MEGA file modified concurrently",
-            ));
+            return Err(io::Error::new(io::ErrorKind::Other, "MEGA file modified concurrently"));
         }
         Ok(Box::new(self.entry.extract_from(file, &OPTIONS)?))
     }
@@ -127,11 +124,7 @@ impl MegFileAssets {
         let meg_file = File::open(&path)?;
         let mtime = meg_file.metadata()?.modified()?;
         let entries = MegV1.read_meg_meta(BufReader::new(meg_file))?.into_iter();
-        Ok(Self {
-            mtime,
-            path,
-            entries,
-        })
+        Ok(Self { mtime, path, entries })
     }
 }
 

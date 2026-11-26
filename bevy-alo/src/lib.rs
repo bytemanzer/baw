@@ -25,9 +25,7 @@ pub struct AloPlugins {
 impl AloPlugins {
     /// Create a new AloPlugin with no path prefixes set.
     pub const fn new() -> Self {
-        Self {
-            models_plugin: AloModelsPlugin::new(),
-        }
+        Self { models_plugin: AloModelsPlugin::new() }
     }
 }
 
@@ -48,9 +46,7 @@ const ALO_TO_BEVY: Mat4 =
 /// works on both position vectors and direction vectors.
 fn alo_to_bevy(mut vals: Vec<[f32; 3]>) -> Vec<[f32; 3]> {
     for point in &mut vals {
-        *point = ALO_TO_BEVY
-            .transform_vector3(Vec3::from_array(*point))
-            .to_array();
+        *point = ALO_TO_BEVY.transform_vector3(Vec3::from_array(*point)).to_array();
     }
     vals
 }

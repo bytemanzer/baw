@@ -50,10 +50,7 @@ impl<'a> OutputFile<'a> {
             WriteType::GenConf { .. } => ReuseExistingDecision::Generated,
             _ => ReuseExistingDecision::Undecided,
         };
-        Self {
-            write_type,
-            reuse_existing_decision,
-        }
+        Self { write_type, reuse_existing_decision }
     }
 }
 
@@ -122,10 +119,7 @@ pub struct FileWriter<'a> {
 impl<'a> FileWriter<'a> {
     /// Create a new output that writes files to the given base directory.
     pub fn new(config: WriterConfig) -> Self {
-        Self {
-            config,
-            outputs: Default::default(),
-        }
+        Self { config, outputs: Default::default() }
     }
 
     /// Consumes this output and produces an iterator over the output items.
@@ -145,10 +139,7 @@ impl<'a> FileWriter<'a> {
             );
         }
         let mut outputs = self.outputs.lock().unwrap();
-        if outputs
-            .insert(dest.to_path_buf(), OutputFile::new(write_type))
-            .is_some()
-        {
+        if outputs.insert(dest.to_path_buf(), OutputFile::new(write_type)).is_some() {
             bail!("Output file {} was already written", dest.display());
         } else {
             Ok(())
@@ -224,11 +215,7 @@ impl<'a> FileWriter<'a> {
         self.insert_write(&dest, WriteType::Asset { original: asset })?;
         if self.config.dry_run {
             if self.can_reuse_existing_output(asset, &dest)? {
-                debug!(
-                    "Would re-use existing file {} for {}",
-                    dest.display(),
-                    asset.path()
-                );
+                debug!("Would re-use existing file {} for {}", dest.display(), asset.path());
             } else {
                 debug!("Would write {} from {}", dest.display(), asset.path());
             }
@@ -240,11 +227,7 @@ impl<'a> FileWriter<'a> {
         let full_dest = self.create_dest_dir(&dest)?;
         if let Some(real_path) = asset.real_path() {
             fs::copy(real_path, &full_dest).with_context(|| {
-                format!(
-                    "failed to copy source file {} to {}",
-                    real_path.display(),
-                    dest.display()
-                )
+                format!("failed to copy source file {} to {}", real_path.display(), dest.display())
             })?;
         } else {
             let mut source = asset.open_reader().with_context(|| {
@@ -262,11 +245,7 @@ impl<'a> FileWriter<'a> {
                 )
             })?;
             io::copy(&mut source, &mut output).with_context(|| {
-                format!(
-                    "failed to copy from asset {} to {}",
-                    asset.path(),
-                    dest.display()
-                )
+                format!("failed to copy from asset {} to {}", asset.path(), dest.display())
             })?;
         }
         debug!("Copied asset {asset:?} to {}", full_dest.display());
@@ -276,9 +255,7 @@ impl<'a> FileWriter<'a> {
     /// Output some generated configuration as Ron.
     #[instrument(err(Debug), skip_all, level = Level::DEBUG, fields(asset = std::any::type_name::<T>(), dest))]
     pub async fn generate_conf<T: Serialize>(&self, conf: T, dest: PathBuf) -> anyhow::Result<()> {
-        let write_type = WriteType::GenConf {
-            config_type: std::any::type_name::<T>(),
-        };
+        let write_type = WriteType::GenConf { config_type: std::any::type_name::<T>() };
         self.insert_write(&dest, write_type)?;
         if self.config.dry_run {
             debug!(
@@ -293,21 +270,12 @@ impl<'a> FileWriter<'a> {
         let full_dest = self.create_dest_dir(&dest)?;
 
         let output = File::create(&full_dest).with_context(|| {
-            format!(
-                "failed to open the dest file {} for generated config",
-                dest.display()
-            )
+            format!("failed to open the dest file {} for generated config", dest.display())
         })?;
-        debug!(
-            "Created {} from a config of type {}",
-            dest.display(),
-            std::any::type_name::<T>()
-        );
+        debug!("Created {} from a config of type {}", dest.display(), std::any::type_name::<T>());
 
-        let pretty = ron::ser::PrettyConfig::new()
-            .new_line("\n")
-            .compact_ranges(true)
-            .struct_names(false);
+        let pretty =
+            ron::ser::PrettyConfig::new().new_line("\n").compact_ranges(true).struct_names(false);
         ron::Options::default()
             .to_io_writer_pretty(output, &conf, pretty)
             .with_context(|| format!("Failed to write serialized config to {}", dest.display()))?;

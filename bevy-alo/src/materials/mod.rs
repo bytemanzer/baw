@@ -18,8 +18,7 @@ impl Plugin for AloMaterialsPlugin {
         load_shader_library!(app, "alo_bindings.wesl");
         embedded_asset!(app, "alo_fragment.wesl");
         let team_colors_buffer =
-            app.world_mut()
-                .add_asset(ShaderBuffer::from(vec![[1.0f32, 0.0, 1.0, 0.0]; 32]));
+            app.world_mut().add_asset(ShaderBuffer::from(vec![[1.0f32, 0.0, 1.0, 0.0]; 32]));
         app.add_plugins(MaterialPlugin::<AloMaterial>::default())
             .register_type::<AloMaterialExtension>()
             .insert_resource(TeamColorsMapping { team_colors_buffer });
@@ -77,25 +76,14 @@ impl MaterialExtension for AloMaterialExtension {
         _layout: &MeshVertexBufferLayoutRef,
         key: MaterialExtensionKey<Self>,
     ) -> Result<(), SpecializedMeshPipelineError> {
-        if key
-            .bind_group_data
-            .contains(AloMaterialExtensionKey::TEAM_COLOR)
-        {
+        if key.bind_group_data.contains(AloMaterialExtensionKey::TEAM_COLOR) {
             // Force instance index so we can read it in our fragment shader.
-            descriptor
-                .vertex
-                .shader_defs
-                .push("VERTEX_OUTPUT_INSTANCE_INDEX".into());
+            descriptor.vertex.shader_defs.push("VERTEX_OUTPUT_INSTANCE_INDEX".into());
         }
         if let Some(ref mut fragment) = descriptor.fragment {
-            if key
-                .bind_group_data
-                .contains(AloMaterialExtensionKey::TEAM_COLOR)
-            {
+            if key.bind_group_data.contains(AloMaterialExtensionKey::TEAM_COLOR) {
                 fragment.shader_defs.push("ALO_TEAM_COLOR".into());
-                fragment
-                    .shader_defs
-                    .push("VERTEX_OUTPUT_INSTANCE_INDEX".into());
+                fragment.shader_defs.push("VERTEX_OUTPUT_INSTANCE_INDEX".into());
             }
             if key.bind_group_data.contains(AloMaterialExtensionKey::GLOSS) {
                 fragment.shader_defs.push("ALO_GLOSS".into());

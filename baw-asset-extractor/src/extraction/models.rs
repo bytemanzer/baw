@@ -136,8 +136,7 @@ impl<'a, 'p> ModelExtractor<'a, 'p> {
             }
         };
 
-        ctx.spawn(self.output.copy_asset(asset, output_model_file.clone()))
-            .await;
+        ctx.spawn(self.output.copy_asset(asset, output_model_file.clone())).await;
         ctx.spawn(self.find_model_dependencies(ctx.clone(), asset, output_model_file.clone()))
             .await;
 
@@ -173,8 +172,7 @@ impl<'a, 'p> ModelExtractor<'a, 'p> {
             };
             // We expect that the textures manager will always return the same path for the same
             // input, so we don't worry about checking for dupes or compatibility.
-            meta.texture_mapping
-                .insert(texture_name, AssetPath::from_path_buf(path));
+            meta.texture_mapping.insert(texture_name, AssetPath::from_path_buf(path));
         }
 
         let meta = AssetMeta::<AloLoader, ()>::new(AssetAction::Load {
@@ -183,8 +181,7 @@ impl<'a, 'p> ModelExtractor<'a, 'p> {
         });
 
         output_model_path.add_extension("meta");
-        ctx.spawn(self.output.generate_conf(meta, output_model_path))
-            .await;
+        ctx.spawn(self.output.generate_conf(meta, output_model_path)).await;
 
         Ok(())
     }

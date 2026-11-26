@@ -43,11 +43,7 @@ impl FileSystemView {
                 entry.insert(asset);
             }
             Entry::Vacant(entry) => {
-                trace!(
-                    "Inserting asset {}: {}",
-                    entry.key(),
-                    asset.describe_source(),
-                );
+                trace!("Inserting asset {}: {}", entry.key(), asset.describe_source(),);
                 entry.insert(asset);
             }
         }
@@ -87,9 +83,7 @@ impl FileSystemView {
 
     /// Gets an iterator over the assets in the current file system view.
     pub fn assets(&self) -> Assets<'_> {
-        Assets {
-            inner: self.view.values(),
-        }
+        Assets { inner: self.view.values() }
     }
 
     /// Gets an iterator over a range of assets, by file name.
@@ -99,9 +93,7 @@ impl FileSystemView {
         MegPathBuf: Borrow<T> + Ord,
         R: RangeBounds<T>,
     {
-        Range {
-            inner: self.view.range(range),
-        }
+        Range { inner: self.view.range(range) }
     }
 }
 

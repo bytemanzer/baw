@@ -48,11 +48,8 @@ impl AloModelsPlugin {
 
 impl Plugin for AloModelsPlugin {
     fn build(&self, app: &mut App) {
-        let team_colors_buffer = app
-            .world()
-            .resource::<TeamColorsMapping>()
-            .team_colors_buffer
-            .clone();
+        let team_colors_buffer =
+            app.world().resource::<TeamColorsMapping>().team_colors_buffer.clone();
         app.register_asset_loader(AloLoader {
             team_colors_buffer,
             lod_end_ranges: {
@@ -382,10 +379,7 @@ impl AloLoader {
             for idx in 0..lods.len() {
                 // If the start range for this LOD doesn't exist, we never show it.
                 let Some(end_margin) = self.lod_end_ranges.get(&lods[idx]).cloned() else {
-                    return Err(AloError::UnknownLod {
-                        group,
-                        lod: lods[idx],
-                    });
+                    return Err(AloError::UnknownLod { group, lod: lods[idx] });
                 };
                 // End at the start of the next LOD or 0 if this is the highest LOD.
                 let start_margin = lods
@@ -404,10 +398,7 @@ impl AloLoader {
                     )
                     .is_some();
                 if already_inserted {
-                    return Err(AloError::DuplicateLod {
-                        group,
-                        lod: lods[idx],
-                    });
+                    return Err(AloError::DuplicateLod { group, lod: lods[idx] });
                 }
             }
         }
@@ -429,10 +420,7 @@ impl AloLoader {
                 Some(lod) => match lod_mappings.remove(&(mesh.lod_group, lod)) {
                     Some(vis_range) => Some(vis_range),
                     None => {
-                        return Err(AloError::UnknownLod {
-                            group: mesh.lod_group,
-                            lod,
-                        });
+                        return Err(AloError::UnknownLod { group: mesh.lod_group, lod });
                     }
                 },
                 // If the mesh has no LOD setting, don't use a visibility range.
@@ -461,11 +449,7 @@ impl AloLoader {
                     });
                 }
             };
-            bone.meshes.push(AloMeshScene {
-                hidden: mesh.hidden,
-                name,
-                submeshes,
-            });
+            bone.meshes.push(AloMeshScene { hidden: mesh.hidden, name, submeshes });
         }
 
         Ok(())
@@ -485,11 +469,8 @@ impl AloLoader {
     ) -> Result<Vec<AloSubmeshScene>, AloError> {
         let mut res = Vec::with_capacity(submeshes.len());
         for (submesh_idx, submesh) in submeshes.into_iter().enumerate() {
-            let mesh = build_submesh_mesh(
-                submesh.vertex_format,
-                submesh.primitives,
-                submesh.vertex_data,
-            );
+            let mesh =
+                build_submesh_mesh(submesh.vertex_format, submesh.primitives, submesh.vertex_data);
             let mesh = load_context.add_labeled_asset(labels::submesh(mesh_idx, submesh_idx), mesh);
 
             let material = build_submesh_material(
@@ -650,9 +631,7 @@ fn flat_bones_to_tree(mut bones: Vec<AloBoneScene>) -> Result<Option<AloBoneScen
             // This bone is the root, we are done collecting.
             None if bone.bone_idx == 0 => return Ok(Some(bone)),
             None => {
-                return Err(AloError::MissingParent {
-                    bone_idx: bone.bone_idx,
-                });
+                return Err(AloError::MissingParent { bone_idx: bone.bone_idx });
             }
         }
     }
@@ -719,10 +698,8 @@ fn combine_tangents(norms: &[[f32; 3]], tans: &[[f32; 3]], binorms: &[[f32; 3]])
 }
 
 fn combine_tangent(norm: [f32; 3], tan: [f32; 3], binorm: [f32; 3]) -> [f32; 4] {
-    let w = Vec3::from_array(norm)
-        .cross(Vec3::from_array(tan))
-        .dot(Vec3::from_array(binorm))
-        .signum();
+    let w =
+        Vec3::from_array(norm).cross(Vec3::from_array(tan)).dot(Vec3::from_array(binorm)).signum();
     [tan[0], tan[1], tan[2], w]
 }
 
